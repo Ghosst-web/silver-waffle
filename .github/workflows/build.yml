@@ -1,32 +1,37 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+name: Compilar APK
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-    <application
-        android:allowBackup="true"
-        android:label="MiniOBS Stream"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
 
-        <service
-            android:name=".OverlayService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-    </application>
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
 
-</manifest>
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK Debug
+        run: gradle assembleDebug
+
+      - name: Subir APK generada
+        uses: actions/upload-artifact@v4
+        with:
+          name: mi-primera-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
